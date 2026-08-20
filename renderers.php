@@ -253,51 +253,74 @@ class theme_concorsi_mod_quiz_renderer extends mod_quiz\output\renderer {
     }
 
     /**
-     * Filters the summarydata array and anonymize user data and times.
+     * Remove user data and times.
      *
-     * @param array $summarydata contains row data for table
+     * @param stdClass $summarydata contains attempt data
      * @param int $page the current page number
-     * @return $summarydata containing filtered row data
+     * @return void
      */
-    public function filter_review_summary_table($summarydata, $page) {
-        if (isset($summarydata['user'])) {
-            $idnumber = '';
-            if (isset($summarydata['user']['title'])) {
-                if (isset($summarydata['user']['title']->user->idnumber)) {
-                    $idnumber = $summarydata['user']['title']->user->idnumber;
+    public function filter_review_attempt_summary(mod_quiz\output\attempt_summary_information $summarydata, int $page): void {
+        $summarydata->remove_item('state');
+        $summarydata->remove_item('startedon');
+        $summarydata->remove_item('completedon');
+        $summarydata->remove_item('timetaken');
+        $summarydata->remove_item('timestamp');
+        $summarydata->remove_item('overdue');
+    }
+
+    /**
+     * Replace fullname and icon with idnumber.
+     *
+     * @param stdClass $summary Attempts data
+     * @return string
+     */
+    public function render_attempt_summary_information(\mod_quiz\output\attempt_summary_information $summary) {
+        global $DB;
+
+        $data = $summary->export_for_template($this);
+
+        $is_object = is_object($data);
+        $data_array = (array) $data;
+
+        if (isset($data_array['items'])) {
+            $attemptid = optional_param('attempt', 0, PARAM_INT);
+            if ($attemptid) {
+                $attempt = $DB->get_record('quiz_attempts', ['id' => $attemptid]);
+                if ($attempt) {
+                    $user = $DB->get_record('user', ['id' => $attempt->userid]);
+                    if ($user) {
+                        $idnumber = !empty($user->idnumber) ? $user->idnumber : '';
+                        $fullname = fullname($user);
+
+                        foreach ($data_array['items'] as &$item) {
+                            $item_array = (array) $item;
+                            // Find user row.
+                            if (strpos($item_array['content'], 'user-picture') !== false ||
+                                strpos($item_array['content'], 'defaultuserpic') !== false ||
+                                strpos($item_array['content'], $fullname) !== false) {
+
+                                // Replace userdata with idnumber
+                                if (is_object($item)) {
+                                    $item->title = get_string('idnumber');
+                                    $item->content = $idnumber;
+                                } else {
+                                    $item['title'] = get_string('idnumber');
+                                    $item['content'] = $idnumber;
+                                }
+                            }
+                        }
+                    }
                 }
-                $summarydata['user']['title'] = get_string('idnumber');
-            }
-            if (isset($summarydata['user']['content']->text)) {
-                $summarydata['user']['content'] = $idnumber;
             }
         }
 
-        if (isset($summarydata['state'])) {
-            unset($summarydata['state']);
+        if ($is_object) {
+            $data = (object) $data_array;
+        } else {
+            $data = $data_array;
         }
 
-        if (isset($summarydata['startedon'])) {
-            unset($summarydata['startedon']);
-        }
-
-        if (isset($summarydata['completedon'])) {
-            unset($summarydata['completedon']);
-        }
-
-        if (isset($summarydata['timetaken'])) {
-            unset($summarydata['timetaken']);
-        }
-
-        if (isset($summarydata['timestamp'])) {
-            unset($summarydata['timestamp']);
-        }
-
-        if (isset($summarydata['overdue'])) {
-            unset($summarydata['overdue']);
-        }
-
-        return parent::filter_review_summary_table($summarydata, $page);
+        return $this->render_from_template('mod_quiz/attempt_summary_information', $data);
     }
 
     /**
