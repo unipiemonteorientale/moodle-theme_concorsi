@@ -5,6 +5,12 @@ Changelog
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
+
+## 1.3 - 2026-08-20
+### Fixed
+- support for Moodle 4.4 and above
+
+## 1.2 - 2024-05-27
 ### Fixed
 - special characters escaping
 

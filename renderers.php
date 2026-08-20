@@ -80,7 +80,7 @@ class theme_concorsi_mod_quiz_renderer extends mod_quiz\output\renderer {
 
         $output = '';
         $output .= $this->header();
-        $output .= $this->review_summary_table($summarydata, $page);
+        $output .= $this->review_attempt_summary($summarydata, $page);
         $output .= $this->review_form($page, $showall, $displayoptions,
                 $this->questions($attemptobj, true, $slots, $page, $showall, $displayoptions),
                 $attemptobj);

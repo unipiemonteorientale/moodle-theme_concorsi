@@ -27,11 +27,11 @@ defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'theme_concorsi';
 
-$plugin->version = 2024052700;
-$plugin->release = '1.2';
+$plugin->version = 2026082000;
+$plugin->release = '1.3';
 $plugin->maturity = MATURITY_STABLE;
 
-$plugin->requires = 2023042400;
+$plugin->requires = 2024042200; // Moodle 4.4
 $plugin->dependencies = [
     'theme_boost' => 2022112800,
 ];
