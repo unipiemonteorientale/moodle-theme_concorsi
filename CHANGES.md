@@ -5,6 +5,8 @@ Changelog
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
+
+## 1.2 - 2024-05-27
 ### Fixed
 - special characters escaping
 
