@@ -10,6 +10,9 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - support for Moodle 4.4 and above
 
+### Changed
+- removed login template and layout, now use a custom form_input_toggle_sensitive
+
 ## 1.2 - 2024-05-27
 ### Fixed
 - special characters escaping
